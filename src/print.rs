@@ -488,6 +488,27 @@ fn print_qr_text_small(args: &PrintArgs) -> Result<()> {
     print_td(args, &td)
 }
 
+fn print_text(args: &PrintArgs) -> Result<()> {
+    let text = args.text.as_ref().expect("Please specify --text");
+    let tape_width_px = determine_tape_width_px(args)? as usize;
+    let text_td = {
+        let character_style = MonoTextStyle::new(&FONT_10X20, BinaryColor::On);
+        let text_len = text.len();
+        let margin_px = 4usize;
+        let r = tape_width_px / (20 + margin_px);
+        let mut td = TapeDisplay::new(10 * text_len + margin_px, 20 + margin_px);
+        let tb = TextStyleBuilder::new();
+        let ts = tb
+            .alignment(Alignment::Center)
+            .baseline(Baseline::Middle)
+            .build();
+        Text::with_text_style(text, td.bounding_box().center(), character_style, ts)
+            .draw(&mut td)?;
+        td.scaled(r)
+    };
+    print_td(args, &text_td)
+}
+
 fn print_td(args: &PrintArgs, td: &TapeDisplay) -> Result<()> {
     // Generate preview image
     let path = Path::new(r"preview.png");
@@ -648,6 +669,9 @@ pub struct PrintArgs {
     /// generate a label for a QR code with text
     #[argh(option)]
     qr_text_small: Option<String>,
+    /// generate a text-only label (without QR code)
+    #[argh(option)]
+    text: Option<String>,
     /// tape width in mm (default: auto)
     #[argh(option)]
     width: Option<usize>,
@@ -667,6 +691,8 @@ pub struct PrintArgs {
 pub fn do_print(args: &PrintArgs) -> Result<()> {
     if args.test_pattern {
         print_test_pattern(args)
+    } else if args.text.is_some() {
+        print_text(args)
     } else if args.qr_text.is_some() {
         print_qr_text(args)
     } else if args.qr_text_small.is_some() {
