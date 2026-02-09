@@ -21,7 +21,7 @@ pub fn analyze_tcp_data(data: &[u8]) -> Result<()> {
                             &data[i..i + 16]
                         ));
                     }
-                    payload_data.take_last();
+                    payload_data = &payload_data[..payload_data.len() - 1];
 
                     if payload_data
                         .iter()
@@ -36,7 +36,7 @@ pub fn analyze_tcp_data(data: &[u8]) -> Result<()> {
                         ));
                     }
                     // so the last byte of the payload_data is the checksum
-                    payload_data.take_last();
+                    payload_data = &payload_data[..payload_data.len() - 1];
                     if payload_data[0] == 76 {
                         let mut tape_len_bytes = [0u8; 4];
                         tape_len_bytes.copy_from_slice(&payload_data[1..5]);

@@ -1,7 +1,3 @@
-#![feature(new_uninit)]
-#![feature(slice_take)]
-#![feature(exclusive_range_pattern)]
-
 use anyhow::Result;
 use argh::FromArgs;
 use sr5900p::analyzer::analyze_tcp_data;
